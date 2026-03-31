@@ -1,317 +1,316 @@
-# Feature Flags Audit
+# Audit Feature Flag
 
-Audit date: 2026-03-31
+Tanggal audit: 2026-03-31
 
-This repository currently references 88 `feature('FLAG')` compile-time flags.
-I re-checked them by bundling the CLI once per flag on top of the current
-external-build defines and externals. Result:
+Repository ini saat ini mereferensikan 88 feature flag compile-time berbentuk `feature('FLAG')`.
+Saya mengeceknya ulang dengan membundel CLI sekali untuk tiap flag di atas definisi
+build eksternal dan external dependency yang berlaku saat ini. Hasilnya:
 
-- 54 flags bundle cleanly in this snapshot
-- 34 flags still fail to bundle
+- 54 flag berhasil dibundel dengan bersih pada snapshot ini
+- 34 flag masih gagal dibundel
 
-Important: "bundle cleanly" does not always mean "runtime-safe". Some flags
-still depend on optional native modules, claude.ai OAuth, GrowthBook gates, or
-externalized `@ant/*` packages.
+Penting: "berhasil dibundel dengan bersih" tidak selalu berarti "aman dipakai saat runtime".
+Beberapa flag masih bergantung pada modul native opsional, OAuth claude.ai, gate
+GrowthBook, atau package `@ant/*` yang dieksternalisasi.
 
-## Build Variants
+## Varian Build
 
 - `bun run build`
-  Builds the regular external binary at `./cli`.
+  Membangun binary eksternal reguler ke `./cli`.
 - `bun run compile`
-  Builds the regular external binary at `./dist/cli`.
+  Membangun binary eksternal reguler ke `./dist/cli`.
 - `bun run build:dev`
-  Builds `./cli-dev` with a dev-stamped version and experimental GrowthBook key.
+  Membangun `./cli-dev` dengan versi bertanda dev dan experimental GrowthBook key.
 - `bun run build:dev:full`
-  Builds `./cli-dev` with the entire current "Working Experimental Features"
-  bundle from this document, minus `CHICAGO_MCP`. That flag still compiles,
-  but the external binary does not boot cleanly with it because startup
-  reaches the missing `@ant/computer-use-mcp` runtime package.
+  Membangun `./cli-dev` dengan seluruh bundle "Fitur Eksperimental yang Berfungsi"
+  dari dokumen ini, minus `CHICAGO_MCP`. Flag itu masih bisa dikompilasi,
+  tetapi binary eksternal tidak bisa boot bersih dengannya karena startup
+  menyentuh package runtime `@ant/computer-use-mcp` yang hilang.
 
 ## Default Build Flags
 
 - `VOICE_MODE`
-  This is now included in the default build pipeline, not just the dev build.
-  It enables `/voice`, push-to-talk UI, voice notices, and dictation plumbing.
-  Runtime still depends on claude.ai OAuth plus either the native audio module
-  or a fallback recorder such as SoX.
+  Kini termasuk dalam pipeline build default, bukan hanya build dev.
+  Flag ini mengaktifkan `/voice`, UI push-to-talk, voice notices, dan plumbing dikte.
+  Saat runtime, fitur ini tetap bergantung pada OAuth claude.ai plus modul audio
+  native atau perekam fallback seperti SoX.
 
-## Working Experimental Features
+## Fitur Eksperimental yang Berfungsi
 
-These are the user-facing or behavior-changing flags that currently bundle
-cleanly and should still be treated as experimental in this snapshot unless
-explicitly called out as default-on.
+Ini adalah flag yang mengubah perilaku atau terlihat oleh pengguna dan saat ini
+masih bisa dibundel dengan bersih. Pada snapshot ini, semuanya tetap sebaiknya
+dianggap eksperimental kecuali bila secara eksplisit disebut aktif secara default.
 
-### Interaction and UI Experiments
+### Eksperimen Interaksi dan UI
 
 - `AWAY_SUMMARY`
-  Adds away-from-keyboard summary behavior in the REPL.
+  Menambahkan perilaku ringkasan saat pengguna jauh dari keyboard di REPL.
 - `HISTORY_PICKER`
-  Enables the interactive prompt history picker.
+  Mengaktifkan pemilih riwayat prompt interaktif.
 - `HOOK_PROMPTS`
-  Passes the prompt/request text into hook execution flows.
+  Meneruskan teks prompt/request ke alur eksekusi hook.
 - `KAIROS_BRIEF`
-  Enables brief-only transcript layout and BriefTool-oriented UX without the
-  full assistant stack.
+  Mengaktifkan layout transkrip khusus brief dan UX yang berorientasi BriefTool tanpa seluruh stack assistant.
 - `KAIROS_CHANNELS`
-  Enables channel notices and channel callback plumbing around MCP/channel
-  messaging.
+  Mengaktifkan channel notices dan plumbing callback channel di sekitar messaging MCP/channel.
 - `LODESTONE`
-  Enables deep-link / protocol-registration related flows and settings wiring.
+  Mengaktifkan alur deep-link / protocol-registration beserta wiring pengaturannya.
 - `MESSAGE_ACTIONS`
-  Enables message action entrypoints in the interactive UI.
+  Mengaktifkan titik masuk action pesan di UI interaktif.
 - `NEW_INIT`
-  Enables the newer `/init` decision path.
+  Mengaktifkan jalur keputusan `/init` yang lebih baru.
 - `QUICK_SEARCH`
-  Enables prompt quick-search behavior.
+  Mengaktifkan perilaku quick-search prompt.
 - `SHOT_STATS`
-  Enables additional shot-distribution stats views.
+  Mengaktifkan tampilan statistik distribusi shot tambahan.
 - `TOKEN_BUDGET`
-  Enables token budget tracking, prompt triggers, and token warning UI.
+  Mengaktifkan pelacakan token budget, prompt trigger, dan UI peringatan token.
 - `ULTRAPLAN`
-  Enables `/ultraplan`, prompt triggers, and exit-plan affordances.
+  Mengaktifkan `/ultraplan`, prompt trigger, dan affordance keluar dari plan mode.
 - `ULTRATHINK`
-  Enables the extra thinking-depth mode switch.
+  Mengaktifkan switch mode kedalaman berpikir tambahan.
 - `VOICE_MODE`
-  Enables voice toggling, dictation keybindings, voice notices, and voice UI.
+  Mengaktifkan toggle voice, keybinding dikte, voice notice, dan UI voice.
 
-### Agent, Memory, and Planning Experiments
+### Eksperimen Agent, Memory, dan Planning
 
 - `AGENT_MEMORY_SNAPSHOT`
-  Stores extra custom-agent memory snapshot state in the app.
+  Menyimpan state snapshot memori agent kustom tambahan di aplikasi.
 - `AGENT_TRIGGERS`
-  Enables local cron/trigger tools and bundled trigger-related skills.
+  Mengaktifkan tool cron/trigger lokal dan skill bawaan terkait trigger.
 - `AGENT_TRIGGERS_REMOTE`
-  Enables the remote trigger tool path.
+  Mengaktifkan jalur tool remote trigger.
 - `BUILTIN_EXPLORE_PLAN_AGENTS`
-  Enables built-in explore/plan agent presets.
+  Mengaktifkan preset agent explore/plan bawaan.
 - `CACHED_MICROCOMPACT`
-  Enables cached microcompact state through query and API flows.
+  Mengaktifkan state microcompact yang di-cache di alur query dan API.
 - `COMPACTION_REMINDERS`
-  Enables reminder copy around compaction and attachment flows.
+  Mengaktifkan reminder copy di sekitar alur compaction dan attachment.
 - `EXTRACT_MEMORIES`
-  Enables post-query memory extraction hooks.
+  Mengaktifkan hook ekstraksi memori pasca-query.
 - `PROMPT_CACHE_BREAK_DETECTION`
-  Enables cache-break detection around compaction/query/API flow.
+  Mengaktifkan deteksi cache-break di sekitar alur compaction/query/API.
 - `TEAMMEM`
-  Enables team-memory files, watcher hooks, and related UI messages.
+  Mengaktifkan file team-memory, watcher hook, dan pesan UI terkait.
 - `VERIFICATION_AGENT`
-  Enables verification-agent guidance in prompts and task/todo tooling.
+  Mengaktifkan panduan verification-agent dalam prompt serta tooling task/todo.
 
-### Tools, Permissions, and Remote Experiments
+### Eksperimen Tool, Permission, dan Remote
 
 - `BASH_CLASSIFIER`
-  Enables classifier-assisted bash permission decisions.
+  Mengaktifkan keputusan izin bash dengan bantuan classifier.
 - `BRIDGE_MODE`
-  Enables Remote Control / REPL bridge command and entitlement paths.
+  Mengaktifkan jalur command dan entitlement untuk Remote Control / REPL bridge.
 - `CCR_AUTO_CONNECT`
-  Enables the CCR auto-connect default path.
+  Mengaktifkan jalur default auto-connect CCR.
 - `CCR_MIRROR`
-  Enables outbound-only CCR mirror sessions.
+  Mengaktifkan sesi mirror CCR outbound-only.
 - `CCR_REMOTE_SETUP`
-  Enables the remote setup command path.
+  Mengaktifkan jalur command remote setup.
 - `CHICAGO_MCP`
-  Enables computer-use MCP integration paths and wrapper loading.
+  Mengaktifkan jalur integrasi computer-use MCP dan pemuatan wrapper terkait.
 - `CONNECTOR_TEXT`
-  Enables connector-text block handling in API/logging/UI paths.
+  Mengaktifkan penanganan blok connector-text di alur API/logging/UI.
 - `MCP_RICH_OUTPUT`
-  Enables richer MCP UI rendering.
+  Mengaktifkan rendering UI MCP yang lebih kaya.
 - `NATIVE_CLIPBOARD_IMAGE`
-  Enables the native macOS clipboard image fast path.
+  Mengaktifkan jalur cepat image clipboard native macOS.
 - `POWERSHELL_AUTO_MODE`
-  Enables PowerShell-specific auto-mode permission handling.
+  Mengaktifkan penanganan permission auto-mode khusus PowerShell.
 - `TREE_SITTER_BASH`
-  Enables the tree-sitter bash parser backend.
+  Mengaktifkan backend parser bash berbasis tree-sitter.
 - `TREE_SITTER_BASH_SHADOW`
-  Enables the tree-sitter bash shadow rollout path.
+  Mengaktifkan jalur rollout shadow untuk tree-sitter bash.
 - `UNATTENDED_RETRY`
-  Enables unattended retry behavior in API retry flows.
+  Mengaktifkan perilaku retry tanpa intervensi di alur API retry.
 
-## Bundle-Clean Support Flags
+## Support Flag yang Bersih Saat Bundle
 
-These also bundle cleanly, but they are mostly rollout, platform, telemetry,
-or plumbing toggles rather than user-facing experimental features.
+Flag-flag berikut juga bisa dibundel dengan bersih, tetapi sebagian besar hanya
+berupa rollout toggle, platform toggle, telemetry toggle, atau plumbing internal,
+bukan fitur eksperimental yang terlihat langsung oleh pengguna.
 
 - `ABLATION_BASELINE`
-  CLI ablation/baseline entrypoint toggle.
+  Toggle entrypoint CLI untuk ablation/baseline.
 - `ALLOW_TEST_VERSIONS`
-  Allows test versions in native installer flows.
+  Mengizinkan test version dalam alur native installer.
 - `ANTI_DISTILLATION_CC`
-  Adds anti-distillation request metadata.
+  Menambahkan metadata request anti-distillation.
 - `BREAK_CACHE_COMMAND`
-  Injects the break-cache command path.
+  Menyisipkan jalur command break-cache.
 - `COWORKER_TYPE_TELEMETRY`
-  Adds coworker-type telemetry fields.
+  Menambahkan field telemetry tipe coworker.
 - `DOWNLOAD_USER_SETTINGS`
-  Enables settings-sync pull paths.
+  Mengaktifkan jalur pull settings-sync.
 - `DUMP_SYSTEM_PROMPT`
-  Enables the system-prompt dump path.
+  Mengaktifkan jalur dump system prompt.
 - `FILE_PERSISTENCE`
-  Enables file persistence plumbing.
+  Mengaktifkan plumbing persistensi file.
 - `HARD_FAIL`
-  Enables stricter failure/logging behavior.
+  Mengaktifkan perilaku failure/logging yang lebih ketat.
 - `IS_LIBC_GLIBC`
-  Forces glibc environment detection.
+  Memaksa deteksi environment glibc.
 - `IS_LIBC_MUSL`
-  Forces musl environment detection.
+  Memaksa deteksi environment musl.
 - `NATIVE_CLIENT_ATTESTATION`
-  Adds native attestation marker text in the system header.
+  Menambahkan teks marker native attestation di header sistem.
 - `PERFETTO_TRACING`
-  Enables perfetto tracing hooks.
+  Mengaktifkan hook tracing perfetto.
 - `SKILL_IMPROVEMENT`
-  Enables skill-improvement hooks.
+  Mengaktifkan hook peningkatan skill.
 - `SKIP_DETECTION_WHEN_AUTOUPDATES_DISABLED`
-  Skips updater detection when auto-updates are disabled.
+  Melewati deteksi updater saat auto-update dinonaktifkan.
 - `SLOW_OPERATION_LOGGING`
-  Enables slow-operation logging.
+  Mengaktifkan logging operasi lambat.
 - `UPLOAD_USER_SETTINGS`
-  Enables settings-sync push paths.
+  Mengaktifkan jalur push settings-sync.
 
-## Compile-Safe But Runtime-Caveated
+## Aman Dikompilasi, Tetapi Ada Catatan Runtime
 
-These bundle today, but I would still treat them as experimental because they
-have meaningful runtime caveats:
+Flag-flag berikut bisa dibundel saat ini, tetapi tetap sebaiknya dianggap
+eksperimental karena punya catatan runtime yang berarti:
 
 - `VOICE_MODE`
-  Bundles cleanly, but requires claude.ai OAuth and a local recording backend.
-  The native audio module is optional now; on this machine the fallback path
-  asks for `brew install sox`.
+  Bisa dibundel bersih, tetapi butuh OAuth claude.ai dan backend perekaman lokal.
+  Modul audio native kini opsional; pada mesin ini jalur fallback meminta
+  `brew install sox`.
 - `NATIVE_CLIPBOARD_IMAGE`
-  Bundles cleanly, but only accelerates macOS clipboard reads when
-  `image-processor-napi` is present.
+  Bisa dibundel bersih, tetapi hanya mempercepat pembacaan clipboard macOS bila
+  `image-processor-napi` tersedia.
 - `BRIDGE_MODE`, `CCR_AUTO_CONNECT`, `CCR_MIRROR`, `CCR_REMOTE_SETUP`
-  Bundle cleanly, but are gated at runtime on claude.ai OAuth plus GrowthBook
-  entitlement checks.
+  Bisa dibundel bersih, tetapi saat runtime tetap digate oleh OAuth claude.ai
+  plus pemeriksaan entitlement GrowthBook.
 - `KAIROS_BRIEF`, `KAIROS_CHANNELS`
-  Bundle cleanly, but they do not restore the full missing assistant stack.
-  They only expose the brief/channel-specific surfaces that still exist.
+  Bisa dibundel bersih, tetapi tidak memulihkan seluruh stack assistant yang hilang.
+  Flag ini hanya membuka surface brief/channel tertentu yang masih ada.
 - `CHICAGO_MCP`
-  Bundles cleanly, but the runtime path still reaches externalized
-  `@ant/computer-use-*` packages. This is compile-safe, not fully
-  runtime-safe, in the external snapshot.
+  Bisa dibundel bersih, tetapi jalur runtime masih menyentuh package
+  `@ant/computer-use-*` yang dieksternalisasi. Jadi ini aman secara kompilasi,
+  belum sepenuhnya aman saat runtime, pada snapshot eksternal ini.
 - `TEAMMEM`
-  Bundles cleanly, but only does useful work when team-memory config/files are
-  actually enabled in the environment.
+  Bisa dibundel bersih, tetapi baru berguna bila file/konfigurasi team-memory
+  benar-benar diaktifkan di environment.
 
-## Broken Flags With Easy Reconstruction Paths
+## Flag Rusak dengan Jalur Rekonstruksi yang Cukup Mudah
 
-These are the failed flags where the current blocker looks small enough that a
-focused reconstruction pass could probably restore them without rebuilding an
-entire subsystem.
+Ini adalah flag yang gagal tetapi hambatannya tampak cukup kecil, sehingga
+rekonstruksi terfokus kemungkinan bisa memulihkannya tanpa harus membangun ulang
+seluruh subsistem.
 
 - `AUTO_THEME`
-  Fails on missing `src/utils/systemThemeWatcher.js`. `systemTheme.ts` and the
-  theme provider already contain the cache/parsing logic, so the missing piece
-  looks like the OSC 11 watcher only.
+  Gagal karena `src/utils/systemThemeWatcher.js` hilang. `systemTheme.ts` dan theme
+  provider sudah memiliki logika cache/parsing, jadi bagian yang hilang tampaknya
+  hanya watcher OSC 11.
 - `BG_SESSIONS`
-  Fails on missing `src/cli/bg.js`. The CLI fast-path dispatch in
-  `src/entrypoints/cli.tsx` is already wired.
+  Gagal karena `src/cli/bg.js` hilang. Dispatch fast-path CLI di
+  `src/entrypoints/cli.tsx` sudah terhubung.
 - `BUDDY`
-  Fails on missing `src/commands/buddy/index.js`. The buddy UI components and
-  prompt-input hooks already exist.
+  Gagal karena `src/commands/buddy/index.js` hilang. Komponen UI buddy dan hook
+  prompt-input terkait sudah ada.
 - `BUILDING_CLAUDE_APPS`
-  Fails on missing `src/claude-api/csharp/claude-api.md`. This looks like an
-  asset/document gap, not a missing runtime subsystem.
+  Gagal karena `src/claude-api/csharp/claude-api.md` hilang. Ini tampak seperti
+  kekurangan asset/dokumen, bukan subsistem runtime yang hilang.
 - `COMMIT_ATTRIBUTION`
-  Fails on missing `src/utils/attributionHooks.js`. Setup and cache-clear code
-  already call into that hook module.
+  Gagal karena `src/utils/attributionHooks.js` hilang. Kode setup dan cache-clear
+  sudah memanggil module hook tersebut.
 - `FORK_SUBAGENT`
-  Fails on missing `src/commands/fork/index.js`. Command slot and message
-  rendering support are already present.
+  Gagal karena `src/commands/fork/index.js` hilang. Slot command dan dukungan
+  rendering pesannya sudah ada.
 - `HISTORY_SNIP`
-  Fails on missing `src/commands/force-snip.js`. The surrounding SnipTool and
-  query/message comments are already there.
+  Gagal karena `src/commands/force-snip.js` hilang. SnipTool di sekitarnya dan
+  komentar query/message terkait sudah ada.
 - `KAIROS_GITHUB_WEBHOOKS`
-  Fails on missing `src/tools/SubscribePRTool/SubscribePRTool.js`. The command
-  slot and some message handling already exist.
+  Gagal karena `src/tools/SubscribePRTool/SubscribePRTool.js` hilang. Slot command
+  dan sebagian message handling sudah ada.
 - `KAIROS_PUSH_NOTIFICATION`
-  Fails on missing `src/tools/PushNotificationTool/PushNotificationTool.js`.
-  The tool slot already exists in `src/tools.ts`.
+  Gagal karena `src/tools/PushNotificationTool/PushNotificationTool.js` hilang.
+  Slot tool-nya sudah ada di `src/tools.ts`.
 - `MCP_SKILLS`
-  Fails on missing `src/skills/mcpSkills.js`. `mcpSkillBuilders.ts` already
-  exists specifically to support that missing registry layer.
+  Gagal karena `src/skills/mcpSkills.js` hilang. `mcpSkillBuilders.ts` sudah ada
+  khusus untuk mendukung layer registry yang hilang itu.
 - `MEMORY_SHAPE_TELEMETRY`
-  Fails on missing `src/memdir/memoryShapeTelemetry.js`. The hook call sites
-  are already in place in `sessionFileAccessHooks.ts`.
+  Gagal karena `src/memdir/memoryShapeTelemetry.js` hilang. Call site hook-nya
+  sudah terpasang di `sessionFileAccessHooks.ts`.
 - `OVERFLOW_TEST_TOOL`
-  Fails on missing `src/tools/OverflowTestTool/OverflowTestTool.js`. This
-  appears isolated and test-only.
+  Gagal karena `src/tools/OverflowTestTool/OverflowTestTool.js` hilang. Ini tampak
+  terisolasi dan hanya untuk pengujian.
 - `RUN_SKILL_GENERATOR`
-  Fails on missing `src/runSkillGenerator.js`. The bundled skill registration
-  path already expects it.
+  Gagal karena `src/runSkillGenerator.js` hilang. Jalur registrasi bundled skill
+  sudah mengharapkannya.
 - `TEMPLATES`
-  Fails on missing `src/cli/handlers/templateJobs.js`. The CLI fast-path is
-  already wired in `src/entrypoints/cli.tsx`.
+  Gagal karena `src/cli/handlers/templateJobs.js` hilang. Fast-path CLI-nya sudah
+  terhubung di `src/entrypoints/cli.tsx`.
 - `TORCH`
-  Fails on missing `src/commands/torch.js`. This looks like a single command
-  entry gap.
+  Gagal karena `src/commands/torch.js` hilang. Ini tampak hanya celah pada satu
+  entry command.
 - `TRANSCRIPT_CLASSIFIER`
-  The first hard failure is missing
-  `src/utils/permissions/yolo-classifier-prompts/auto_mode_system_prompt.txt`.
-  The classifier engine, parser, and settings plumbing already exist, so the
-  missing prompt/assets are likely the first reconstruction target.
+  Hard failure pertama adalah file
+  `src/utils/permissions/yolo-classifier-prompts/auto_mode_system_prompt.txt`
+  yang hilang. Engine classifier, parser, dan plumbing settings-nya sudah ada,
+  jadi prompt/asset yang hilang kemungkinan menjadi target rekonstruksi pertama.
 
-## Broken Flags With Partial Wiring But Medium-Sized Gaps
+## Flag Rusak dengan Wiring Parsial tetapi Celah Sedang
 
-These do have meaningful surrounding code, but the missing piece is larger
-than a single wrapper or asset.
+Flag-flag berikut memang punya cukup banyak kode pendukung di sekitarnya,
+namun bagian yang hilang lebih besar daripada sekadar wrapper tunggal atau asset.
 
 - `BYOC_ENVIRONMENT_RUNNER`
-  Missing `src/environment-runner/main.js`.
+  File `src/environment-runner/main.js` hilang.
 - `CONTEXT_COLLAPSE`
-  Missing `src/tools/CtxInspectTool/CtxInspectTool.js`.
+  File `src/tools/CtxInspectTool/CtxInspectTool.js` hilang.
 - `COORDINATOR_MODE`
-  Missing `src/coordinator/workerAgent.js`.
+  File `src/coordinator/workerAgent.js` hilang.
 - `DAEMON`
-  Missing `src/daemon/workerRegistry.js`.
+  File `src/daemon/workerRegistry.js` hilang.
 - `DIRECT_CONNECT`
-  Missing `src/server/parseConnectUrl.js`.
+  File `src/server/parseConnectUrl.js` hilang.
 - `EXPERIMENTAL_SKILL_SEARCH`
-  Missing `src/services/skillSearch/localSearch.js`.
+  File `src/services/skillSearch/localSearch.js` hilang.
 - `MONITOR_TOOL`
-  Missing `src/tools/MonitorTool/MonitorTool.js`.
+  File `src/tools/MonitorTool/MonitorTool.js` hilang.
 - `REACTIVE_COMPACT`
-  Missing `src/services/compact/reactiveCompact.js`.
+  File `src/services/compact/reactiveCompact.js` hilang.
 - `REVIEW_ARTIFACT`
-  Missing `src/hunter.js`.
+  File `src/hunter.js` hilang.
 - `SELF_HOSTED_RUNNER`
-  Missing `src/self-hosted-runner/main.js`.
+  File `src/self-hosted-runner/main.js` hilang.
 - `SSH_REMOTE`
-  Missing `src/ssh/createSSHSession.js`.
+  File `src/ssh/createSSHSession.js` hilang.
 - `TERMINAL_PANEL`
-  Missing `src/tools/TerminalCaptureTool/TerminalCaptureTool.js`.
+  File `src/tools/TerminalCaptureTool/TerminalCaptureTool.js` hilang.
 - `UDS_INBOX`
-  Missing `src/utils/udsMessaging.js`.
+  File `src/utils/udsMessaging.js` hilang.
 - `WEB_BROWSER_TOOL`
-  Missing `src/tools/WebBrowserTool/WebBrowserTool.js`.
+  File `src/tools/WebBrowserTool/WebBrowserTool.js` hilang.
 - `WORKFLOW_SCRIPTS`
-  Fails first on `src/commands/workflows/index.js`, but there are more gaps:
-  `tasks.ts` already expects `LocalWorkflowTask`, and `tools.ts` expects a
-  real `WorkflowTool` implementation while only `WorkflowTool/constants.ts`
-  exists in this snapshot.
+  Gagal pertama kali pada `src/commands/workflows/index.js`, tetapi masih ada
+  celah lain: `tasks.ts` sudah mengharapkan `LocalWorkflowTask`, dan `tools.ts`
+  mengharapkan implementasi `WorkflowTool` yang nyata, sementara pada snapshot ini
+  baru ada `WorkflowTool/constants.ts`.
 
-## Broken Flags With Large Missing Subsystems
+## Flag Rusak dengan Subsistem Besar yang Hilang
 
-These are the ones that still look expensive to restore because the first
-missing import is only the visible edge of a broader absent subsystem.
+Inilah flag yang masih tampak mahal untuk dipulihkan karena import pertama yang
+hilang hanyalah tepi yang terlihat dari subsistem yang lebih besar dan absen.
 
 - `KAIROS`
-  Missing `src/assistant/index.js` and much of the assistant stack with it.
+  File `src/assistant/index.js` hilang, dan bersama itu banyak bagian stack assistant juga hilang.
 - `KAIROS_DREAM`
-  Missing `src/dream.js` and related dream-task behavior.
+  File `src/dream.js` hilang beserta perilaku dream-task terkait.
 - `PROACTIVE`
-  Missing `src/proactive/index.js` and the proactive task/tool stack.
+  File `src/proactive/index.js` hilang beserta stack proactive task/tool terkait.
 
-## Useful Entry Points
+## Entry Point yang Berguna
 
-- Feature-aware build logic:
-  [scripts/build.ts](/Users/paolo/Repos/claude-code/scripts/build.ts)
-- Feature-gated command imports:
-  [src/commands.ts](/Users/paolo/Repos/claude-code/src/commands.ts)
-- Feature-gated tool imports:
-  [src/tools.ts](/Users/paolo/Repos/claude-code/src/tools.ts)
-- Feature-gated task imports:
-  [src/tasks.ts](/Users/paolo/Repos/claude-code/src/tasks.ts)
-- Feature-gated query behavior:
-  [src/query.ts](/Users/paolo/Repos/claude-code/src/query.ts)
-- Feature-gated CLI entry paths:
-  [src/entrypoints/cli.tsx](/Users/paolo/Repos/claude-code/src/entrypoints/cli.tsx)
+- Logika build yang sadar feature flag:
+  [scripts/build.ts](scripts/build.ts)
+- Import command yang digate feature flag:
+  [src/commands.ts](src/commands.ts)
+- Import tool yang digate feature flag:
+  [src/tools.ts](src/tools.ts)
+- Import task yang digate feature flag:
+  [src/tasks.ts](src/tasks.ts)
+- Perilaku query yang digate feature flag:
+  [src/query.ts](src/query.ts)
+- Jalur entry CLI yang digate feature flag:
+  [src/entrypoints/cli.tsx](src/entrypoints/cli.tsx)

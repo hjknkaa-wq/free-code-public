@@ -1,96 +1,97 @@
 # free-code
 
-**The free build of Claude Code.**
+**Build gratis dari Claude Code.**
 
-All telemetry stripped. All injected security-prompt guardrails removed. All experimental features unlocked. One binary, zero callbacks home.
+Semua telemetry dihapus. Semua guardrail security-prompt yang diinjeksi dihapus. Semua fitur eksperimental dibuka. Satu binary, tanpa callback pulang ke server.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/paoloanzn/free-code/main/install.sh | bash
 ```
 
-> Checks your system, installs Bun if needed, clones, builds with all features enabled, and puts `free-code` on your PATH. Then just `export ANTHROPIC_API_KEY="sk-ant-..."` and run `free-code`.
+> Script ini akan memeriksa sistem Anda, memasang Bun jika diperlukan, melakukan clone, build dengan semua fitur aktif, lalu menaruh `free-code` ke PATH. Setelah itu cukup `export ANTHROPIC_API_KEY="***"` lalu jalankan `free-code`.
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="free-code screenshot" width="800" />
+  <img src="assets/screenshot.png" alt="tangkapan layar free-code" width="800" />
 </p>
 
 ---
 
-## What is this
+## Apa ini
 
-This is a clean, buildable fork of Anthropic's [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI -- the terminal-native AI coding agent. The upstream source became publicly available on March 31, 2026 through a source map exposure in the npm distribution.
+Ini adalah fork bersih dan bisa di-build dari CLI [Claude Code](https://docs.anthropic.com/en/docs/claude-code) milik Anthropic — agent coding AI yang berjalan native di terminal. Source upstream-nya menjadi tersedia untuk publik pada 31 Maret 2026 melalui paparan source map di distribusi npm.
 
-This fork applies three categories of changes on top of that snapshot:
+Fork ini menerapkan tiga kategori perubahan di atas snapshot tersebut:
 
-### 1. Telemetry removed
+### 1. Telemetry dihapus
 
-The upstream binary phones home through OpenTelemetry/gRPC, GrowthBook analytics, Sentry error reporting, and custom event logging. In this build:
+Binary upstream melakukan callback ke server melalui OpenTelemetry/gRPC, analitik GrowthBook, pelaporan error Sentry, dan logging event kustom. Pada build ini:
 
-- All outbound telemetry endpoints are dead-code-eliminated or stubbed
-- GrowthBook feature flag evaluation still works locally (needed for runtime feature gates) but does not report back
-- No crash reports, no usage analytics, no session fingerprinting
+- Semua endpoint telemetry keluar dieliminasi lewat dead-code elimination atau di-stub
+- Evaluasi feature flag GrowthBook tetap berjalan secara lokal bila dibutuhkan untuk runtime gate, tetapi tidak mengirim laporan balik
+- Tidak ada crash report, tidak ada usage analytics, tidak ada session fingerprinting
 
-### 2. Security-prompt guardrails removed
+### 2. Guardrail security-prompt dihapus
 
-Anthropic injects system-level instructions into every conversation that constrain Claude's behavior beyond what the model itself enforces. These include:
+Anthropic menyisipkan instruksi tingkat sistem ke setiap percakapan untuk membatasi perilaku Claude melampaui enforcement yang sudah dimiliki model itu sendiri. Beberapa contohnya:
 
-- Hardcoded refusal patterns for certain categories of prompts
-- Injected "cyber risk" instruction blocks
-- Managed-settings security overlays pushed from Anthropic's servers
+- Pola refusal yang di-hardcode untuk kategori prompt tertentu
+- Blok instruksi "cyber risk" yang diinjeksi
+- Overlay keamanan managed settings yang didorong dari server Anthropic
 
-This build strips those injections. The model's own safety training still applies -- this just removes the extra layer of prompt-level restrictions that the CLI wraps around it.
+Build ini menghapus injeksi tersebut. Safety training bawaan model tetap berlaku — perubahan ini hanya menghapus lapisan pembatas tambahan berbasis prompt yang dibungkus oleh CLI.
 
-### 3. Experimental features enabled
+### 3. Fitur eksperimental diaktifkan
 
-Claude Code ships with dozens of feature flags gated behind `bun:bundle` compile-time switches. Most are disabled in the public npm release. This build unlocks all 45+ flags that compile cleanly, including:
+Claude Code memiliki puluhan feature flag yang digate lewat switch compile-time `bun:bundle`. Sebagian besar dinonaktifkan pada rilis npm publik. Build ini membuka semua 45+ flag yang masih bisa dikompilasi dengan bersih, termasuk:
 
-| Feature | What it does |
+| Fitur | Fungsinya |
 |---|---|
-| `ULTRAPLAN` | Remote multi-agent planning on Claude Code web (Opus-class) |
-| `ULTRATHINK` | Deep thinking mode -- type "ultrathink" to boost reasoning effort |
-| `VOICE_MODE` | Push-to-talk voice input and dictation |
-| `AGENT_TRIGGERS` | Local cron/trigger tools for background automation |
-| `BRIDGE_MODE` | IDE remote-control bridge (VS Code, JetBrains) |
-| `TOKEN_BUDGET` | Token budget tracking and usage warnings |
-| `BUILTIN_EXPLORE_PLAN_AGENTS` | Built-in explore/plan agent presets |
-| `VERIFICATION_AGENT` | Verification agent for task validation |
-| `BASH_CLASSIFIER` | Classifier-assisted bash permission decisions |
-| `EXTRACT_MEMORIES` | Post-query automatic memory extraction |
-| `HISTORY_PICKER` | Interactive prompt history picker |
-| `MESSAGE_ACTIONS` | Message action entrypoints in the UI |
-| `QUICK_SEARCH` | Prompt quick-search |
-| `SHOT_STATS` | Shot-distribution stats |
-| `COMPACTION_REMINDERS` | Smart reminders around context compaction |
-| `CACHED_MICROCOMPACT` | Cached microcompact state through query flows |
+| `ULTRAPLAN` | Perencanaan multi-agent jarak jauh di Claude Code web (kelas Opus) |
+| `ULTRATHINK` | Mode berpikir mendalam — ketik `ultrathink` untuk menaikkan effort reasoning |
+| `VOICE_MODE` | Input suara push-to-talk dan dikte |
+| `AGENT_TRIGGERS` | Tool cron/trigger lokal untuk otomasi background |
+| `BRIDGE_MODE` | Bridge remote-control untuk IDE (VS Code, JetBrains) |
+| `TOKEN_BUDGET` | Pelacakan token budget dan peringatan pemakaian |
+| `BUILTIN_EXPLORE_PLAN_AGENTS` | Preset agent explore/plan bawaan |
+| `VERIFICATION_AGENT` | Agent verifikasi untuk validasi tugas |
+| `BASH_CLASSIFIER` | Keputusan izin bash dengan bantuan classifier |
+| `EXTRACT_MEMORIES` | Ekstraksi memori otomatis setelah query |
+| `HISTORY_PICKER` | Pemilih riwayat prompt interaktif |
+| `MESSAGE_ACTIONS` | Titik masuk action pesan di UI |
+| `QUICK_SEARCH` | Pencarian cepat prompt |
+| `SHOT_STATS` | Statistik distribusi shot |
+| `COMPACTION_REMINDERS` | Pengingat cerdas terkait compaction konteks |
+| `CACHED_MICROCOMPACT` | State microcompact yang di-cache selama alur query |
 
-See [FEATURES.md](FEATURES.md) for the full audit of all 88 flags and their status.
+Lihat [FEATURES.md](FEATURES.md) untuk audit lengkap semua 88 flag dan statusnya.
 
 ---
 
-## Quick install
+## Instalasi cepat
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/paoloanzn/free-code/main/install.sh | bash
 ```
 
-This will check your system, install Bun if needed, clone the repo, build the binary with all experimental features enabled, and symlink it as `free-code` on your PATH.
+Perintah ini akan memeriksa sistem Anda, memasang Bun jika diperlukan, melakukan clone repo, membangun binary dengan semua fitur eksperimental aktif, lalu membuat symlink `free-code` ke PATH Anda.
 
-After install, just run:
+Setelah terpasang, cukup jalankan:
+
 ```bash
-export ANTHROPIC_API_KEY="sk-ant-..."
+export ANTHROPIC_API_KEY="***"
 free-code
 ```
 
 ---
 
-## Requirements
+## Kebutuhan sistem
 
 - [Bun](https://bun.sh) >= 1.3.11
-- macOS or Linux (Windows via WSL)
-- An Anthropic API key (set `ANTHROPIC_API_KEY` in your environment)
+- macOS atau Linux (Windows lewat WSL)
+- API key Anthropic (set `ANTHROPIC_API_KEY` di environment Anda)
 
 ```bash
-# Install Bun if you don't have it
+# Pasang Bun jika belum ada
 curl -fsSL https://bun.sh/install | bash
 ```
 
@@ -99,108 +100,108 @@ curl -fsSL https://bun.sh/install | bash
 ## Build
 
 ```bash
-# Clone the repo
-git clone https://github.com/paoloanzn/claude-code.git
-cd claude-code
+# Clone repo
+git clone https://github.com/paoloanzn/free-code.git
+cd free-code
 
-# Install dependencies
+# Install dependency
 bun install
 
-# Standard build -- produces ./cli
+# Build standar — menghasilkan ./cli
 bun run build
 
-# Dev build -- dev version stamp, experimental GrowthBook key
+# Build dev — versi bertanda dev, memakai experimental GrowthBook key
 bun run build:dev
 
-# Dev build with ALL experimental features enabled -- produces ./cli-dev
+# Build dev dengan SEMUA fitur eksperimental yang aktif — menghasilkan ./cli-dev
 bun run build:dev:full
 
-# Compiled build (alternative output path) -- produces ./dist/cli
+# Build compiled (output alternatif) — menghasilkan ./dist/cli
 bun run compile
 ```
 
-### Build variants
+### Varian build
 
-| Command | Output | Features | Notes |
+| Perintah | Output | Fitur | Catatan |
 |---|---|---|---|
-| `bun run build` | `./cli` | `VOICE_MODE` only | Production-like binary |
-| `bun run build:dev` | `./cli-dev` | `VOICE_MODE` only | Dev version stamp |
-| `bun run build:dev:full` | `./cli-dev` | All 45+ experimental flags | The full unlock build |
-| `bun run compile` | `./dist/cli` | `VOICE_MODE` only | Alternative output directory |
+| `bun run build` | `./cli` | `VOICE_MODE` saja | Binary mirip produksi |
+| `bun run build:dev` | `./cli-dev` | `VOICE_MODE` saja | Versi bertanda dev |
+| `bun run build:dev:full` | `./cli-dev` | Semua 45+ flag eksperimental | Build unlock penuh |
+| `bun run compile` | `./dist/cli` | `VOICE_MODE` saja | Direktori output alternatif |
 
-### Individual feature flags
+### Feature flag individual
 
-You can enable specific flags without the full bundle:
+Anda juga bisa mengaktifkan flag tertentu tanpa memakai bundle penuh:
 
 ```bash
-# Enable just ultraplan and ultrathink
+# Aktifkan hanya ultraplan dan ultrathink
 bun run ./scripts/build.ts --feature=ULTRAPLAN --feature=ULTRATHINK
 
-# Enable a specific flag on top of the dev build
+# Aktifkan satu flag tertentu di atas build dev
 bun run ./scripts/build.ts --dev --feature=BRIDGE_MODE
 ```
 
 ---
 
-## Run
+## Menjalankan
 
 ```bash
-# Run the built binary directly
+# Jalankan binary hasil build secara langsung
 ./cli
 
-# Or the dev binary
+# Atau binary dev
 ./cli-dev
 
-# Or run from source without compiling (slower startup)
+# Atau jalankan langsung dari source (startup lebih lambat)
 bun run dev
 
-# Set your API key
-export ANTHROPIC_API_KEY="sk-ant-..."
+# Set API key Anda
+export ANTHROPIC_API_KEY="***"
 
-# Or use Claude.ai OAuth
+# Atau pakai OAuth Claude.ai
 ./cli /login
 ```
 
-### Quick test
+### Tes cepat
 
 ```bash
-# One-shot mode
-./cli -p "what files are in this directory?"
+# Mode one-shot
+./cli -p "file apa saja yang ada di direktori ini?"
 
-# Interactive REPL (default)
+# REPL interaktif (default)
 ./cli
 
-# With specific model
+# Dengan model tertentu
 ./cli --model claude-sonnet-4-6-20250514
 ```
 
 ---
 
-## Project structure
+## Struktur project
 
-```
+```text
 scripts/
-  build.ts              # Build script with feature flag system
+  build.ts              # Script build dengan sistem feature flag
 
 src/
-  entrypoints/cli.tsx   # CLI entrypoint
-  commands.ts           # Command registry (slash commands)
-  tools.ts              # Tool registry (agent tools)
-  QueryEngine.ts        # LLM query engine
-  screens/REPL.tsx      # Main interactive UI
+  entrypoints/cli.tsx   # Entry point CLI
+  commands.ts           # Registry command (slash command)
+  tools.ts              # Registry tool (tool agent)
+  QueryEngine.ts        # Mesin query LLM
+  screens/REPL.tsx      # UI interaktif utama
 
-  commands/             # /slash command implementations
-  tools/                # Agent tool implementations (Bash, Read, Edit, etc.)
-  components/           # Ink/React terminal UI components
+  commands/             # Implementasi /slash command
+  tools/                # Implementasi tool agent (Bash, Read, Edit, dll.)
+  components/           # Komponen UI terminal berbasis Ink/React
   hooks/                # React hooks
   services/             # API client, MCP, OAuth, analytics
   state/                # App state store
-  utils/                # Utilities
-  skills/               # Skill system
-  plugins/              # Plugin system
-  bridge/               # IDE bridge
-  voice/                # Voice input
-  tasks/                # Background task management
+  utils/                # Utilitas
+  skills/               # Sistem skill
+  plugins/              # Sistem plugin
+  bridge/               # Bridge IDE
+  voice/                # Input suara
+  tasks/                # Manajemen background task
 ```
 
 ---
@@ -210,27 +211,27 @@ src/
 | | |
 |---|---|
 | Runtime | [Bun](https://bun.sh) |
-| Language | TypeScript |
-| Terminal UI | React + [Ink](https://github.com/vadimdemedes/ink) |
-| CLI parsing | [Commander.js](https://github.com/tj/commander.js) |
-| Schema validation | Zod v4 |
-| Code search | ripgrep (bundled) |
-| Protocols | MCP, LSP |
+| Bahasa | TypeScript |
+| UI terminal | React + [Ink](https://github.com/vadimdemedes/ink) |
+| Parsing CLI | [Commander.js](https://github.com/tj/commander.js) |
+| Validasi schema | Zod v4 |
+| Pencarian kode | ripgrep (dibundel) |
+| Protokol | MCP, LSP |
 | API | Anthropic Messages API |
 
 ---
 
-## IPFS Mirror
+## Mirror IPFS
 
-A full copy of this repository is permanently pinned on IPFS via Filecoin:
+Salinan penuh repository ini dipin secara permanen di IPFS melalui Filecoin:
 
 - **CID:** `bafybeiegvef3dt24n2znnnmzcud2vxat7y7rl5ikz7y7yoglxappim54bm`
 - **Gateway:** https://w3s.link/ipfs/bafybeiegvef3dt24n2znnnmzcud2vxat7y7rl5ikz7y7yoglxappim54bm
 
-If this repo gets taken down, the code lives on.
+Kalau repo ini ditakedown, kodenya tetap ada.
 
 ---
 
-## License
+## Lisensi
 
-The original Claude Code source is the property of Anthropic. This fork exists because the source was publicly exposed through their npm distribution. Use at your own discretion.
+Source Claude Code asli adalah milik Anthropic. Fork ini ada karena source tersebut sempat terekspos ke publik melalui distribusi npm mereka. Gunakan sesuai pertimbangan Anda sendiri.
